@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VeritasAI — Fake News & Source Credibility Detector</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="glow-bg top-glow"></div>
+  <div class="glow-bg bottom-glow"></div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand-badge">
+        <span class="pulse-dot"></span> Production NLP & Web Intelligence
+      </div>
+      <h1 class="brand-title">
+        Veritas<span class="accent-text">AI</span>
+      </h1>
+      <p class="brand-subtitle">
+        Advanced Fake News Detection, Lexical Explainability & Website Credibility Scoring
+      </p>
+    </header>
+
+    <!-- Main Input Section -->
+    <main class="main-card glass-panel">
+      <form id="analyzerForm" class="analysis-form">
+        <div class="form-header">
+          <label for="newsInput" class="input-label">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+              <polyline points="10 9 9 9 8 9"></polyline>
+            </svg>
+            Paste News Article Text or Web URL
+          </label>
+          <div class="sample-actions">
+            <button type="button" id="loadRealSampleBtn" class="pill-btn pill-btn-success">
+              <span class="btn-dot"></span> Load Real Sample
+            </button>
+            <button type="button" id="loadFakeSampleBtn" class="pill-btn pill-btn-danger">
+              <span class="btn-dot"></span> Load Fake Sample
+            </button>
+            <button type="button" id="clearBtn" class="pill-btn pill-btn-ghost">
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <div class="input-wrapper">
+          <textarea
+            id="newsInput"
+            name="news_input"
+            rows="6"
+            placeholder="Paste raw article text or enter a link (e.g., https://www.reuters.com/...)"
+            required
+          ></textarea>
+        </div>
+
+        <div class="form-footer">
+          <div class="input-hint">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+            URLs are automatically scraped and cross-referenced with domain authority registers.
+          </div>
+          <button type="submit" id="submitBtn" class="btn-primary">
+            <span class="btn-text">Analyze News & Verify Source</span>
+            <div id="btnSpinner" class="spinner hidden"></div>
+          </button>
+        </div>
+      </form>
+    </main>
+
+    <!-- Results Section -->
+    <section id="resultsSection" class="results-section hidden">
+      <!-- Top Verdict Banner -->
+      <div id="verdictCard" class="verdict-banner glass-panel">
+        <div class="verdict-left">
+          <span class="verdict-tag">Analysis Result</span>
+          <div class="verdict-main">
+            <span id="verdictBadge" class="verdict-badge">REAL ✅</span>
+            <span id="confidenceScore" class="confidence-badge">94.8% Confidence</span>
+          </div>
+          <p id="verdictSummary" class="verdict-summary">
+            Synthesized prediction derived from 15,000 TF-IDF features and domain credibility factors.
+          </p>
+        </div>
+        <div class="verdict-right">
+          <div class="meta-item" id="sourceTypeMeta">
+            <span class="meta-label">Input Source</span>
+            <span id="sourceTypeValue" class="meta-value">Direct Text</span>
+          </div>
+          <div class="meta-item hidden" id="articleTitleMeta">
+            <span class="meta-label">Extracted Title</span>
+            <span id="articleTitleValue" class="meta-value">-</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Probability Distribution Bars -->
+      <div class="probability-card glass-panel">
+        <h3 class="card-title">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+          Probabilistic Class Distribution
+        </h3>
+
+        <div class="bars-container">
+          <div class="bar-group">
+            <div class="bar-info">
+              <span class="bar-label text-success">Real / Credible Likelihood</span>
+              <span id="realPctText" class="bar-pct text-success">0.0%</span>
+            </div>
+            <div class="bar-track">
+              <div id="realProgressBar" class="bar-fill fill-success" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="bar-group">
+            <div class="bar-info">
+              <span class="bar-label text-danger">Fake / Sensationalist Likelihood</span>
+              <span id="fakePctText" class="bar-pct text-danger">0.0%</span>
+            </div>
+            <div class="bar-track">
+              <div id="fakeProgressBar" class="bar-fill fill-danger" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two-Column Cards: Credibility + Explanations -->
+      <div class="details-grid">
+        <!-- Website Credibility Card -->
+        <div id="credibilityCard" class="card glass-panel">
+          <div class="card-header">
+            <h3 class="card-title">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+              </svg>
+              Website & Domain Credibility
+            </h3>
+            <span id="credibilityStatusBadge" class="status-badge status-trusted">Trusted</span>
+          </div>
+
+          <div id="credibilityContent">
+            <div class="meter-wrapper">
+              <div class="meter-header">
+                <span>Domain Trust Score</span>
+                <span id="credScoreNumber" class="meter-number">85 / 100</span>
+              </div>
+              <div class="meter-track">
+                <div id="credMeterBar" class="meter-fill" style="width: 85%"></div>
+              </div>
+            </div>
+
+            <div class="cred-meta-row">
+              <div class="cred-chip">
+                <span class="chip-label">Domain:</span>
+                <span id="credDomain" class="chip-val font-mono">-</span>
+              </div>
+              <div class="cred-chip">
+                <span class="chip-label">Protocol:</span>
+                <span id="credHttps" class="chip-val font-mono">HTTPS</span>
+              </div>
+            </div>
+
+            <div class="flags-section">
+              <span class="section-label">Trust & Security Signals:</span>
+              <ul id="credFlagsList" class="flag-list"></ul>
+            </div>
+          </div>
+
+          <!-- Notice when user submitted plain text -->
+          <div id="plainTextNotice" class="plain-notice hidden">
+            <div class="notice-icon">ℹ️</div>
+            <div class="notice-body">
+              <strong>Direct Text Mode</strong>
+              <p>Domain credibility checks apply when submitting full news URLs. Classification was calculated strictly on linguistic and lexical indicators.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Explanations Card -->
+        <div class="card glass-panel">
+          <div class="card-header">
+            <h3 class="card-title">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                <line x1="12" y1="22.08" x2="12" y2="12"></line>
+              </svg>
+              Why This Verdict?
+            </h3>
+            <span class="pill-chip">Explainable AI</span>
+          </div>
+
+          <div class="explanations-body">
+            <p class="explanations-intro">
+              Evidence highlights derived from linguistic heuristics, uppercase buzzwords, punctuation patterns, and Naive Bayes feature log-probabilities:
+            </p>
+            <ul id="explanationsList" class="reasons-list"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Architecture & Model Cards -->
+    <section class="architecture-section">
+      <div class="section-title-wrap">
+        <h2 class="section-title">Model & Architecture Overview</h2>
+        <p class="section-desc">Production-grade dual-tier detection pipeline combining machine learning NLP with domain reputation intelligence.</p>
+      </div>
+
+      <div class="arch-grid">
+        <div class="arch-card glass-panel">
+          <div class="arch-icon-wrap icon-blue">
+            <svg class="arch-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="4 7 4 4 20 4 20 7"></polyline>
+              <line x1="9" y1="20" x2="15" y2="20"></line>
+              <line x1="12" y1="4" x2="12" y2="20"></line>
+            </svg>
+          </div>
+          <h3 class="arch-title">TF-IDF (1, 2) N-Grams</h3>
+          <p class="arch-text">
+            Extracts unigrams and bigrams with sublinear term-frequency scaling across up to 15,000 vocabulary features, capturing stylistic phrases and emotional cadence.
+          </p>
+        </div>
+
+        <div class="arch-card glass-panel">
+          <div class="arch-icon-wrap icon-purple">
+            <svg class="arch-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </div>
+          <h3 class="arch-title">Multinomial Naive Bayes</h3>
+          <p class="arch-text">
+            Calibrated probabilistic classifier with Laplace smoothing (&alpha;=0.1). Inspects class-conditional log-probabilities to quantify word-level evidence.
+          </p>
+        </div>
+
+        <div class="arch-card glass-panel">
+          <div class="arch-icon-wrap icon-emerald">
+            <svg class="arch-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+          </div>
+          <h3 class="arch-title">Hybrid Credibility Scoring</h3>
+          <p class="arch-text">
+            Fuses 75% NLP text classification with 25% domain trust weighting: HTTPS checks, institutional whitelists, spam TLD mitigation, and brand spoofing defenses.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>VeritasAI &bull; Production Fake News Detection & Website Credibility Analysis Platform</p>
+    </footer>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
